@@ -223,11 +223,19 @@ its reference, grows System to 2 GiB and leaves 951408 KiB Cache. Host tests
 cover both states and rejection of altered OTA or Userdata boundaries.
 No on-device test of this profile has run.
 
+## I9305, observed 16 GB layout — 2026-12-01
+
+The primary GPT CRCs and kernel boundaries passed read-only checks in TWRP
+3.6.0_9-0. Its 16 GPT entries match the observed N8020 geometry, with Cache
+p12 and System p13. The I9305 candidate has a separate model profile and uses
+the same LTE backup plan. The target is 512 MiB Cache and 2 GiB System.
+No on-device install, recovery handoff or ROM boot has been tested.
+
 ## Automated checks
 
 `python3 -m unittest discover -s tests -p 'test_*.py'`
 
-Twenty-five tests cover original/completed layouts, variable capacity, incompatible
+Twenty-six tests cover original/completed layouts, variable capacity, incompatible
 model/layout rejection, selected backup-space requirements and ext superblock
 validation with/without a journal, invalid magic, wrong block size, oversized
 filesystems and read failures, flushed/verified backup copies, rejection of

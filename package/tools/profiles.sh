@@ -51,8 +51,11 @@ select_profile() {
                 HIDDEN_START=6277344; HIDDEN_END=7425781
                 OTA_START=7425782; OTA_END=7442166; DATA_START=7442167; DATA_END=30777310
             fi ;;
-        p4notelte|n8020|GT-N8020)
-            PROFILE=n8020-observed-16gb
+        p4notelte|n8020|GT-N8020|m3|m3xx|i9305|GT-I9305)
+            case "$DEVICE" in
+                m3|m3xx|i9305|GT-I9305) PROFILE=i9305-observed-16gb ;;
+                *) PROFILE=n8020-observed-16gb ;;
+            esac
             CACHE_PART=12; SYSTEM_PART=13; VENDOR_PART=14; OTA_PART=15; DATA_PART=16
             CACHE_START=843776; ORIGINAL_CACHE_END=2940927; SYSTEM_END=6086655
             HIDDEN_START=6086656; HIDDEN_END=7233535

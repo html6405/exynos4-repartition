@@ -196,6 +196,17 @@ class Profiles(unittest.TestCase):
         self.assertEqual(select('p4notelte', N8020, fresh=1, vendor=1, cache=1).stdout.split()[-1],
                          str(425984 + (560 + 1024) * 1024))
 
+    def test_i9305_exact_observed_lte_geometry(self):
+        for table, state in ((N8020, 'original'), (N8020_RESIZED, 'resized')):
+            result = select('m3', table, fresh=1, vendor=0, cache=0, detail=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            expected = select('p4notelte', table, fresh=1, vendor=0, cache=0, detail=True)
+            self.assertEqual(result.stdout.splitlines()[1:], expected.stdout.splitlines()[1:])
+            self.assertEqual(result.stdout.splitlines()[:3], [
+                'i9305-observed-16gb', state, '1892352',
+            ])
+        self.assertNotEqual(select('m3', N8020.replace(':m9kefs1:', ':UNKNOWN:')).returncode, 0)
+
     def test_n8020_rejects_wrong_geometry_and_lte_names(self):
         variants = [
             N8020.replace(':m9kefs1:', ':M9KEFS1:'),
