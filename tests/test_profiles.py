@@ -51,6 +51,17 @@ N8020 = '''BYT;
 15:7233536s:7249919s:16384s::OTA:;
 16:7249920s:30769151s:23519232s:ext4:USERDATA:;
 '''
+I9300 = 'BYT;\n/dev/block/mmcblk0:30777344s:sd/mmc:512:512:gpt:MMC;\n' + COMMON.replace(
+    '1818623s:1638400s', '2277375s:2097152s'
+) + '''9:2277376s:5423103s:3145728s:ext4:SYSTEM:;
+10:5423104s:6569983s:1146880s:ext4:HIDDEN:;
+11:6569984s:6586367s:16384s::OTA:;
+12:6586368s:30769151s:24182784s:ext4:USERDATA:;
+'''
+I9300_RESIZED = I9300.replace(
+    '2277375s:2097152s', '1228799s:1048576s'
+).replace('2277376s:5423103s:3145728s', '1228800s:5423103s:4194304s')
+
 N8020_RESIZED = N8020.replace(
     '843776s:2940927s:2097152s', '843776s:1892351s:1048576s'
 ).replace('2940928s:6086655s:3145728s', '1892352s:6086655s:4194304s')
@@ -137,6 +148,25 @@ class Profiles(unittest.TestCase):
                 '3:efs.img', '4:m9kefs1.img', '5:m9kefs2.img', '6:m9kefs3.img',
                 '7:param.img', '8:boot.img', '9:recovery.img', '10:modem.img', '15:ota.img',
             ])
+
+    def test_i9300_observed_original_and_resized(self):
+        for table, state in ((I9300, 'original'), (I9300_RESIZED, 'resized')):
+            result = select('m0', table, fresh=1, vendor=0, cache=0, detail=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                'i9300-observed-16gb', state, '1228800', '524288', '339968',
+                '8', '9', '10', '11', '12', '1228799', '536870912',
+                '3:efs.img 6:recovery.img 7:modem.img 11:ota.img',
+            ])
+
+    def test_i9300_rejects_other_models_and_layouts(self):
+        for model, table in (
+            ('m3', I9300), ('GT-I9305', I9300), ('p4noterf', I9300),
+            ('m0', N8000), ('m0', I9300.replace('30777344s:', '61071360s:')),
+            ('m0', I9300.replace('6586368s:30769151s:24182784s', '6586368s:30769143s:24182776s')),
+        ):
+            with self.subTest(model=model, table=table):
+                self.assertNotEqual(select(model, table).returncode, 0)
 
     def test_n8020_optional_backup_sizes(self):
         self.assertEqual(select('p4notelte', N8020, fresh=0, vendor=1, cache=1).stdout.split()[-1],

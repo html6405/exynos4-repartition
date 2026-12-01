@@ -207,11 +207,21 @@ Userdata differs with storage capacity.
   on a real device, including EFS, Vendor and OTA verification and recovery reboot.
 - N8020 layouts other than the exact observed 16 GB layout are rejected.
 
+## I9300, observed 16 GB layout — 2026-12-01
+
+The read-only TWRP survey verified the primary GPT and all kernel partition
+boundaries. The device's PIT agrees for Cache, System, HIDDEN, OTA and the
+start of Userdata. The candidate accepts only this exact 16 GB geometry.
+Host tests cover original and resized layouts, including rejection of I9305,
+other capacities and a changed Userdata boundary. The target is 2 GiB System
+and 512 MiB Cache, with only GPT entries 8 and 9 changing. No device writes,
+physical install or ROM boot were performed for this profile.
+
 ## Automated checks
 
 `python3 -m unittest discover -s tests -p 'test_*.py'`
 
-Twenty-two tests cover original/completed layouts, variable capacity, incompatible
+Twenty-four tests cover original/completed layouts, variable capacity, incompatible
 model/layout rejection, selected backup-space requirements and ext superblock
 validation with/without a journal, invalid magic, wrong block size, oversized
 filesystems and read failures, flushed/verified backup copies, rejection of
