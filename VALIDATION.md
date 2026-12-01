@@ -217,11 +217,17 @@ other capacities and a changed Userdata boundary. The target is 2 GiB System
 and 512 MiB Cache, with only GPT entries 8 and 9 changing. No device writes,
 physical install or ROM boot were performed for this profile.
 
+A second 16 GB I9300 had different GPT boundaries from the PIT stored on
+the device. The separate observed-layout profile uses the current GPT as
+its reference, grows System to 2 GiB and leaves 951408 KiB Cache. Host tests
+cover both states and rejection of altered OTA or Userdata boundaries.
+No on-device test of this profile has run.
+
 ## Automated checks
 
 `python3 -m unittest discover -s tests -p 'test_*.py'`
 
-Twenty-four tests cover original/completed layouts, variable capacity, incompatible
+Twenty-five tests cover original/completed layouts, variable capacity, incompatible
 model/layout rejection, selected backup-space requirements and ext superblock
 validation with/without a journal, invalid magic, wrong block size, oversized
 filesystems and read failures, flushed/verified backup copies, rejection of

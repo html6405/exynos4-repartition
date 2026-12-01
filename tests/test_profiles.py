@@ -61,6 +61,14 @@ I9300 = 'BYT;\n/dev/block/mmcblk0:30777344s:sd/mmc:512:512:gpt:MMC;\n' + COMMON.
 I9300_RESIZED = I9300.replace(
     '2277375s:2097152s', '1228799s:1048576s'
 ).replace('2277376s:5423103s:3145728s', '1228800s:5423103s:4194304s')
+I9300_MODIFIED = I9300.split('9:2277376s:', 1)[0] + '''9:2277376s:6277343s:3999968s:ext4:SYSTEM:;
+10:6277344s:7425781s:1148438s:ext4:HIDDEN:;
+11:7425782s:7442166s:16385s::OTA:;
+12:7442167s:30777310s:23335144s:ext4:USERDATA:;
+'''
+I9300_MODIFIED_RESIZED = I9300_MODIFIED.replace(
+    '2277375s:2097152s', '2083039s:1902816s'
+).replace('2277376s:6277343s:3999968s', '2083040s:6277343s:4194304s')
 
 N8020_RESIZED = N8020.replace(
     '843776s:2940927s:2097152s', '843776s:1892351s:1048576s'
@@ -167,6 +175,20 @@ class Profiles(unittest.TestCase):
         ):
             with self.subTest(model=model, table=table):
                 self.assertNotEqual(select(model, table).returncode, 0)
+
+    def test_i9300_modified_exact_geometry(self):
+        for table, state in ((I9300_MODIFIED, 'original'), (I9300_MODIFIED_RESIZED, 'resized')):
+            result = select('m0', table, fresh=1, vendor=0, cache=0)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.split(), [
+                'i9300-observed-modified-16gb', state, '2083040', '951408', '339969',
+            ])
+        for table in (
+            I9300_MODIFIED.replace('7425782s:7442166s:16385s', '7425782s:7442165s:16384s'),
+            I9300_MODIFIED.replace('7442167s:30777310s:23335144s', '7442167s:30769151s:23326985s'),
+        ):
+            self.assertNotEqual(select('m0', table).returncode, 0)
+        self.assertNotEqual(select('GT-I9305', I9300_MODIFIED).returncode, 0)
 
     def test_n8020_optional_backup_sizes(self):
         self.assertEqual(select('p4notelte', N8020, fresh=0, vendor=1, cache=1).stdout.split()[-1],
