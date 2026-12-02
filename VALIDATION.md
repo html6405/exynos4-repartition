@@ -213,15 +213,48 @@ The read-only TWRP survey verified the primary GPT and all kernel partition
 boundaries. The device's PIT agrees for Cache, System, HIDDEN, OTA and the
 start of Userdata. The candidate accepts only this exact 16 GB geometry.
 Host tests cover original and resized layouts, including rejection of I9305,
-other capacities and a changed Userdata boundary. The target is 2 GiB System
-and 512 MiB Cache, with only GPT entries 8 and 9 changing. No device writes,
-physical install or ROM boot were performed for this profile.
+other capacities and a changed Userdata boundary.
 
-A second 16 GB I9300 had different GPT boundaries from the PIT stored on
+The shared candidate from source revision `8438c28` (ZIP SHA-256
+`a5d4125c091a156ce2ba1ca456f6616824a2e34d5b3bd3d8f48095e125e17a50`)
+completed both ZIP stages on a 16 GB GT-I9300 with bootloader I9300XXUGND5
+and TWRP 3.6.0_9-0. Both GPT copies and the kernel map confirmed 2 GiB System
+and 512 MiB Cache, with corresponding ext4 filesystem sizes. The on-disk PIT
+and protected GPT entries were byte-identical to the PC snapshots. Independent
+readback matched EFS, PARAM, BOOT, Recovery, RADIO and OTA checksums before
+the ROM install. TWRP restarted successfully with the expected partition
+sizes and internal storage available.
+
+The existing full LineageOS 21 package for m0 installed in TWRP with updater
+exit code 0, and the BOOT readback matched the packaged image. This older
+ROM writes a 1536 MiB ext4 filesystem to the 2 GiB System partition. Cache
+remained 512 MiB after installation. The device owner confirmed that Android
+booted successfully.
+
+A second 16 GB GT-I9300 with the same original GPT geometry and TWRP
+3.7.0_9-0 also completed both stages with the same ZIP. The installer
+restored all 12 partition aliases and made the ROM available from internal
+storage in the same TWRP session. Both GPT copies, the PIT, the 2 GiB
+System and 512 MiB Cache filesystems, and all six critical partition hashes
+passed independent checks against the PC snapshots. The device's verified
+LineageOS 21 m0 ZIP then installed in that same recovery session with exit
+code 0, and the BOOT readback matched the packaged image. After the ROM
+install, the 2 GiB System partition contained a 1536 MiB ext4 filesystem.
+The device owner confirmed that Android booted successfully.
+
+A separate 16 GB I9300 had different GPT boundaries from the PIT stored on
 the device. The separate observed-layout profile uses the current GPT as
 its reference, grows System to 2 GiB and leaves 951408 KiB Cache. Host tests
 cover both states and rejection of altered OTA or Userdata boundaries.
-No on-device test of this profile has run.
+On the 16 GB GT-I9300 with the alternate layout and TWRP 3.7.0_9-0,
+the same ZIP completed both stages and restored all 12 partition aliases.
+Both GPT copies and the target ext4 sizes passed independent verification.
+PIT, protected GPT entries, and all six critical partition readback hashes
+matched the PC snapshots. The device's verified LineageOS 21 full ZIP
+installed in the same TWRP session with exit code 0. BOOT readback matched
+the ROM payload, and the physical 2 GiB System and 951408 KiB Cache
+boundaries persisted after ROM installation. The device owner confirmed
+that Android booted successfully.
 
 ## I9305, observed 16 GB layout — 2026-12-01
 
@@ -229,7 +262,16 @@ The primary GPT CRCs and kernel boundaries passed read-only checks in TWRP
 3.6.0_9-0. Its 16 GPT entries match the observed N8020 geometry, with Cache
 p12 and System p13. The I9305 candidate has a separate model profile and uses
 the same LTE backup plan. The target is 512 MiB Cache and 2 GiB System.
-No on-device install, recovery handoff or ROM boot has been tested.
+The shared ZIP from revision `8438c28` completed both stages on this
+GT-I9305 with TWRP 3.6.0_9-0. Both GPT copies and both target ext4 sizes
+passed independent checks. The PIT and protected GPT entries were
+byte-identical to the PC snapshots. Readback hashes matched EFS, all
+three m9kefs partitions, PARAM, BOOT, Recovery, RADIO and OTA.
+TWRP restarted successfully with the original Recovery hash and expected
+block-device aliases. The existing LineageOS 21 System was restored from
+a verified internal image. The raw readback matched before ext4 growth,
+and a read-only filesystem check passed at the final 2 GiB size. The
+device owner confirmed that the restored LineageOS 21 build booted.
 
 ## Automated checks
 

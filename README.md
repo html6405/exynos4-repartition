@@ -1,11 +1,11 @@
-# N80xx System 2 GiB repartitioner
+# Exynos4 System 2 GiB repartitioner
 
-One recovery ZIP, `N80xx-System-2GiB.zip`, with a shared implementation and
+One recovery ZIP, `Exynos4-System-2GiB.zip`, with a shared implementation and
 explicitly checked device/layout profiles. The installer accepts only known
 combinations of device identity and actual partition boundaries.
 
 Download the ZIP and its SHA-256 file from
-[GitHub Releases](https://github.com/html6405/n80xx-repartition/releases).
+[GitHub Releases](https://github.com/html6405/exynos4-repartition/releases).
 Each version provides one common ZIP. Current releases are prereleases.
 
 **Installation mode:** this ZIP prepares an empty 2 GiB System for a new ROM.
@@ -34,7 +34,10 @@ A successful retest does not establish a general hardware/recovery repair.
 | N8000, matching layout tested on both 32 GB and 16 GB devices | 2048 MiB | 152 MiB | Partitions 1–7 and 10–12 |
 | N8010, stock boundaries reported on 16 GB and 32 GB devices | 2048 MiB | 152 MiB | Partitions 1–7 and 10–12 |
 | N8010, previously modified 16 GB test device | 2048 MiB | 704.99609375 MiB | Partitions 1–7 and 10–12 |
-| N8020, exact observed 16 GB layout (candidate) | 2048 MiB | 512 MiB | Partitions 1–11 and 14–16 |
+| N8020, exact observed 16 GB layout | 2048 MiB | 512 MiB | Partitions 1–11 and 14–16 |
+| I9300, observed 16 GB layout with 1536 MiB System | 2048 MiB | 512 MiB | Partitions 1–7 and 10–12 |
+| I9300, alternate observed 16 GB layout with 1953.109 MiB System | 2048 MiB | 951408 KiB | Partitions 1–7 and 10–12 |
+| I9305, exact observed 16 GB layout | 2048 MiB | 512 MiB | Partitions 1–11 and 14–16 |
 
 **N8000: successful checks cover both 32 GB and 16 GB devices.**
 
@@ -65,21 +68,32 @@ devices after using the matching geometry manually. The new ZIP profile was
 checked on the host for both reported capacities. See
 [VALIDATION.md](VALIDATION.md) for test coverage and the TWRP splash issue.
 
-**N8020: repartition tested on the exact observed 16 GB layout.** The ZIP
-completed both TWRP stages, and the independently checked result was 2 GiB
-System and 512 MiB Cache. This test covered repartitioning and Recovery device
-paths. N8020 ROM installation and Android boot are still unverified on the
-resized layout. Unknown layouts are rejected.
+**N8020:** Both repartition ZIP stages passed on the exact observed 16 GB
+layout, followed by restoration of the original layout on that test unit.
+A separate LOS23.2 test confirmed Android boot and OTA on a 2 GiB layout.
 
-Total storage capacity and the end of Userdata may vary on the N8000/N8010
-profiles. The N8020 candidate requires the exact observed capacity and Userdata
-end. All fixed boundaries must match an included profile.
+**I9300:** Both observed profiles passed the full test, including LOS21
+installation and Android boot. Two devices with the 1536 MiB starting
+layout covered TWRP 3.6.0_9-0 and 3.7.0_9-0. The alternate layout passed
+under TWRP 3.7.0_9-0. The tested LOS21 packages create a 1536 MiB ext4
+filesystem inside the resized partition.
+
+**I9305:** Both stages passed in TWRP 3.6.0_9-0. TWRP restarted and the
+original LOS21 System was restored and grown to 2 GiB. Android booted.
+
+The Note 8.0 and Note II samples already have at least 2 GiB of physical
+System space. See the installation instructions for your ROM for filesystem
+sizing. Use the table above to identify devices supported by this ZIP.
+
+Total capacity and the end of Userdata may vary on the N8000/N8010 profiles.
+The I9300 and LTE profiles require their exact matching 16 GB geometries.
+All fixed boundaries must match an included profile.
 
 EFS, HIDDEN/Vendor, OTA/misc, Userdata, Boot, Recovery and bootloader partition
-boundaries are preserved. Cache shrinks; System moves towards the start of the
-disk and grows. The N8000/N8010 recreate entries 8 and 9. The N8020 candidate
-recreates entries 12 and 13 and leaves all LTE partitions in place. Mount
-configurations must use partition names or block devices rather than the old
+boundaries are preserved. Cache shrinks; System moves towards the start of
+the disk and grows. The N8000/N8010/I9300 recreate GPT entries 8 and 9.
+The N8020/I9305 recreate entries 12 and 13. Mount configurations must use
+partition names or block devices rather than the old
 PARTUUIDs of these two partitions. Supported ext filesystems must use 4096-byte blocks. ext4 without
 a journal is recognized through tune2fs, even if old Parted labels it ext2.
 Data must be unencrypted ext4.
@@ -88,7 +102,7 @@ Data must be unencrypted ext4.
 
 Create independent PC backups first, especially EFS and personal files.
 By default, the ZIP saves complete images of EFS, Recovery, Modem (RADIO) and
-OTA, plus two 4 MiB GPT regions. The N8020 candidate also saves BOOT, PARAM and
+OTA, plus two 4 MiB GPT regions. The N8020 and I9305 profiles also save BOOT, PARAM and
 all three modem EFS partitions (m9kefs1–3). Vendor, Cache and the old System
 image are omitted because the intended use is a fresh ROM installation. Partition images are checked against the
 source by size and SHA-256. Required free space is calculated from the actual
@@ -101,12 +115,11 @@ writable external SD mounted at `/external_sdcard`. The SD must be on mmcblk1;
 vfat, exfat and ext4 are accepted. Individual images for these profiles remain
 below 4 GiB, so FAT32 is supported. Backups are not split between devices and
 existing files are not deleted. Including the 256 MiB reserve, the default
-preflight requires 332 MiB free on N8000/N8010 or 416 MiB on N8020. A microSD
+preflight requires 332 MiB free on N8000/N8010 or 416 MiB on N8020/I9305. The I9300 profiles require approximately 332 MiB. A microSD
 is optional.
 
 The legacy PC scripts `backup_critical.py` and `verify_layout.py` support the
-N8000/N8010 map only. The N8020 needs separate, model-aware PC backup and
-verification.
+N8000/N8010 map only. Use model-aware PC backup and verification for N8020 and the S3 profiles.
 
 The selected location contains `n80xx-repartition-backup-<profile>` with mode
 suffixes when applicable. Existing backup directories are never overwritten.
@@ -177,7 +190,8 @@ update. The installer therefore stages itself in recovery RAM first:
 
 1. Install the downloaded ZIP normally. It copies and checksum-verifies itself
    at `/tmp/N80xx-System-2GiB.zip` and prints **STEP 1/2 COMPLETE**. This step
-   changes no partitions and does not erase System.
+   uses the legacy temporary filename for compatibility with the tested installer.
+   At this point partition contents are unchanged.
 2. Return to **Install**, navigate to `/tmp` in the file browser, and select
    `/tmp/N80xx-System-2GiB.zip`. This second installation performs the backup,
    repartitioning and fresh System creation. **Existing System is erased.**

@@ -28,7 +28,7 @@ actual = {p.relative_to(root/'package').as_posix() for p in (root/'package').rgl
 assert actual == allowed, f'Unexpected or missing package files: {actual ^ allowed}'
 assert all(not (root/'package'/name).is_symlink() for name in allowed)
 (root/'package/README.md').write_bytes((root/'README.md').read_bytes())
-output = root / 'N80xx-System-2GiB.zip'
+output = root / 'Exynos4-System-2GiB.zip'
 with ZipFile(output, 'w', ZIP_DEFLATED) as archive:
     for path in sorted((root / 'package').rglob('*')):
         if not path.is_file():
