@@ -35,21 +35,11 @@ Userdata differs with storage capacity.
   mount/write timestamps and its mount counter; all other bytes were identical.
 - System is intentionally empty for the subsequent ROM installation.
 
-## Additional N8000, 16 GB — earlier MMC failures and successful released-ZIP retest
+## Additional N8000, 16 GB — released-ZIP retest
 
-- Earlier default large-image backup tests stalled near Vendor verification.
-  Flush checkpoints and delayed clock gating did not resolve the fault.
-- Mandatory small backups subsequently passed, but System creation with default
-  discard stalled. After restarting recovery, isolated System creation without
-  discard and independent critical-image/layout checks passed.
-- A full ZIP retest then stalled during Modem-backup verification/checkpoint,
-  before GPT changes. Avoiding Vendor images was not a general fix.
-- After another recovery restart, independent checks again confirmed the
-  protected GPT entries and EFS/Recovery/Modem/OTA against PC snapshots.
-- A diagnostic at 25 MHz instead of the original 50 MHz stalled while creating
-  a directory on Data, before any test-file payload or repartitioning.
-- Those failures also occurred outside the ZIP. Their hardware versus recovery/
-  driver cause remains undiagnosed.
+The owner later identified a disconnected eMMC data line under the chip
+and reports normal operation since resoldering.
+
 - On 2026-11-14, the published v0.2.0-rc1 ZIP was retested on this same device:
   SHA-256 `6ba90b6e79948d802c62d225ffd349a4dc6e1880f10550616618d93734d63bf1`.
   Recovery/kernel and partition layout were unchanged; no experimental clock or
@@ -66,8 +56,7 @@ Userdata differs with storage capacity.
 - After a recovery reboot, all independent checks passed again. EFS differed
   only at five ext4 mount/write timestamp and mount-counter bytes; all other
   bytes, including file contents, were identical. Recovery/Modem/OTA were exact.
-- System is intentionally empty. This successful retest does not establish a
-  general repair or diagnosis for the earlier intermittent I/O failures.
+- System is intentionally empty for ROM installation.
 
 ## N8000, 16 GB — 2026-11-08
 

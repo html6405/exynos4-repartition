@@ -21,12 +21,6 @@ without discard, read-only repeat installation and recovery reboot passed.
 Independent PC checks confirmed both GPT copies, filesystem sizes and unchanged
 EFS, Recovery, Modem and OTA. See [VALIDATION.md](VALIDATION.md).
 
-**Earlier MMC errors:** the same 16 GB test device previously stalled during
-backups, System creation and even directory creation outside the installer.
-The released ZIP subsequently passed the complete test without experimental
-clock changes, but the cause of those earlier errors remains undiagnosed.
-A successful retest does not establish a general hardware/recovery repair.
-
 ## Device support
 
 | Device / observed layout | System target | Cache target | Boundaries preserved |
@@ -50,8 +44,8 @@ A successful retest does not establish a general hardware/recovery repair.
   against independent PC backups.
 
 - **Further 16 GB retest, 2026-11-14.** The published two-step TWRP ZIP
-  completed on the device that had previously shown MMC failures, including
-  independent critical-image checks, a read-only repeat and recovery reboot.
+  completed on a 16 GB test device, including independent critical-image
+  checks, a read-only repeat and recovery reboot.
 
 Both N8000 capacities use the same checked layout profile; Userdata's end is
 allowed to differ. See [VALIDATION.md](VALIDATION.md) for the test details.
